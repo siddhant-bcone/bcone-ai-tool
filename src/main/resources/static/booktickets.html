@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Book Ticket</title>
+  <style>body{font-family:Arial;padding:1rem} label{display:block;margin-top:0.5rem}</style>
+</head>
+<body>
+  <h2>Book Ticket</h2>
+  <form id="bookForm">
+    <label>Name <input type="text" id="name" maxlength="50" required></label>
+    <label>Age <input type="number" id="age" min="0" max="125" required></label>
+    <label>Seat <select id="seat"></select></label>
+    <button type="submit">Book</button>
+  </form>
+  <div id="message" style="margin-top:1rem;font-weight:bold"></div>
+
+  <script>
+    // populate seat options 1..100
+    const seatSelect = document.getElementById('seat');
+    for (let i=1;i<=100;i++) {
+      const opt = document.createElement('option'); opt.value = i; opt.text = i; seatSelect.add(opt);
+    }
+
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const age = parseInt(document.getElementById('age').value,10);
+      const seat = parseInt(document.getElementById('seat').value,10);
+      const msg = document.getElementById('message');
+      try {
+        const resp = await fetch('/api/booktickets', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({name, age, seat})
+        });
+        if (!resp.ok) {
+          const text = await resp.text(); throw new Error(text);
+        }
+        const data = await resp.json();
+        msg.innerText = 'Booked! Ticket ID: ' + data.ticketId + ' Seat: ' + data.seat;
+      } catch (err) {
+        msg.innerText = 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

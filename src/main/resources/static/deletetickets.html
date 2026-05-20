@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Delete Ticket</title>
+  <style>body{font-family:Arial;padding:1rem} label{display:block;margin-top:0.5rem}</style>
+</head>
+<body>
+  <h2>Delete Ticket</h2>
+  <form id="delForm">
+    <label>Ticket ID <input type="text" id="ticketId" maxlength="6" required></label>
+    <button type="submit">Delete</button>
+  </form>
+  <div id="message" style="margin-top:1rem;font-weight:bold"></div>
+
+  <script>
+    document.getElementById('delForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const ticketId = document.getElementById('ticketId').value.trim();
+      const msg = document.getElementById('message');
+      try {
+        const resp = await fetch('/api/deletetickets/'+encodeURIComponent(ticketId), { method:'DELETE' });
+        if (!resp.ok) { const t = await resp.text(); throw new Error(t); }
+        msg.innerText = 'Deleted ticket '+ticketId;
+      } catch (err) { msg.innerText = 'Error: ' + err.message; }
+    });
+  </script>
+</body>
+</html>
