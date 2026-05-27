@@ -2,6 +2,7 @@ package com.bcone.copilot.web.controller;
 
 import com.bcone.copilot.web.model.Ticket;
 import com.bcone.copilot.web.service.TicketService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -18,28 +19,27 @@ public class TicketController {
     }
 
     // Serve pages
-    @GetMapping({"/", "/home"})
+    @GetMapping({"/", "/home", "/api", "/api/home"})
     public String home() {
         // forward to the main index page placed in static
         return "forward:/index.html";
     }
-
-    @GetMapping("/booktickets")
+    @GetMapping({"/booktickets", "/api/booktickets"})
     public String bookTicketsPage() {
         return "forward:/booktickets.html";
     }
 
-    @GetMapping("/updateticket")
+    @GetMapping({"/updateticket", "/api/updateticket"})
     public String updateTicketPage() {
         return "forward:/updateticket.html";
     }
 
-    @GetMapping("/bookedtickets")
+    @GetMapping({"/bookedtickets", "/api/bookedtickets"})
     public String bookedTicketsPage() {
         return "forward:/bookedtickets.html";
     }
 
-    @GetMapping("/deletetickets")
+    @GetMapping({"/deletetickets", "/api/deletetickets"})
     public String deleteTicketsPage() {
         return "forward:/deletetickets.html";
     }
@@ -55,10 +55,10 @@ public class TicketController {
             this.service = service;
         }
 
-        @GetMapping("/bookedtickets")
-        public List<Ticket> list() {
-            return service.listAll();
-        }
+        // NOTE: /api/bookedtickets is intentionally not exposed as a public API.
+        // The listAll() operation is considered internal-only. If server-side
+        // components need the data they should call TicketService.listAll()
+        // directly. Removing the mapping prevents clients from calling this endpoint.
 
         @PostMapping("/booktickets")
         public ResponseEntity<?> create(@RequestBody TicketCreateRequest req) {
@@ -71,7 +71,9 @@ public class TicketController {
         }
 
         @PutMapping("/updateticket/{ticketId}")
-        public ResponseEntity<?> update(@PathVariable String ticketId, @RequestBody TicketUpdateRequest req) {
+        public ResponseEntity<?> update(@PathVariable String ticketId,
+                                        @RequestBody TicketUpdateRequest req) {
+            // Access control for this endpoint is enforced by Spring Security (ROLE_ADMIN).
             try {
                 Ticket t = service.updateTicket(ticketId, req.name, req.age);
                 return ResponseEntity.ok(t);
